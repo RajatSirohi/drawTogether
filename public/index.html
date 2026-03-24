@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DrawTogether</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --card: #1a1a24;
+      --border: #2d2d3d;
+      --accent: #6c63ff;
+      --accent-hover: #7d75ff;
+      --text: #e8e8f0;
+      --text-muted: #8888a8;
+      --danger: #ff4d6d;
+      --input-bg: #12121a;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(108,99,255,.15) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(255,77,109,.10) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 32px 64px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent), #a855f7);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 36px;
+      margin-left: 60px;
+      margin-top: -2px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .15s ease;
+      outline: none;
+      letter-spacing: 0.1px;
+    }
+
+    .btn:active { transform: scale(.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(108,99,255,.4);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--accent-hover), #8b5cf6); box-shadow: 0 6px 20px rgba(108,99,255,.5); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); background: rgba(108,99,255,.06); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .join-form { display: flex; flex-direction: column; gap: 12px; }
+
+    .input-group { position: relative; }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s;
+      caret-color: var(--accent);
+    }
+    input[type="text"]::placeholder { letter-spacing: 2px; font-size: 14px; font-weight: 400; color: var(--text-muted); }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .error {
+      color: var(--danger);
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+      transition: opacity .2s;
+    }
+
+    .loading-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn.loading .loading-spinner { display: block; }
+    .btn.loading .btn-label { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <div class="logo-icon">🎨</div>
+      <h1>DrawTogether</h1>
+    </div>
+    <p class="tagline">Real-time collaborative canvas</p>
+
+    <button class="btn btn-primary" id="btn-create">
+      <div class="loading-spinner"></div>
+      <span class="btn-label">✦ &nbsp;Create New Canvas</span>
+    </button>
+
+    <div class="divider">or join existing</div>
+
+    <div class="join-form">
+      <div class="input-group">
+        <input type="text" id="room-code" maxlength="6" placeholder="Enter room code" autocomplete="off" spellcheck="false" />
+      </div>
+      <button class="btn btn-secondary" id="btn-join">
+        <div class="loading-spinner"></div>
+        <span class="btn-label">→ &nbsp;Join Canvas</span>
+      </button>
+      <p class="error" id="error-msg"></p>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const btnCreate = document.getElementById('btn-create');
+    const btnJoin = document.getElementById('btn-join');
+    const codeInput = document.getElementById('room-code');
+    const errorMsg = document.getElementById('error-msg');
+
+    function setLoading(btn, on) {
+      btn.classList.toggle('loading', on);
+      btn.disabled = on;
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      codeInput.style.borderColor = msg ? 'var(--danger)' : '';
+    }
+
+    btnCreate.addEventListener('click', () => {
+      setLoading(btnCreate, true);
+      socket.emit('room:create');
+    });
+
+    btnJoin.addEventListener('click', () => {
+      const code = codeInput.value.trim().toUpperCase();
+      if (code.length !== 6) { showError('Room code must be 6 characters.'); return; }
+      showError('');
+      setLoading(btnJoin, true);
+      socket.emit('room:join', { code });
+    });
+
+    codeInput.addEventListener('input', () => {
+      showError('');
+      codeInput.style.borderColor = '';
+    });
+
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btnJoin.click();
+    });
+
+    socket.on('room:joined', ({ code }) => {
+      window.location.href = `/canvas.html?room=${code}`;
+    });
+
+    socket.on('room:error', ({ message }) => {
+      showError(message);
+      setLoading(btnCreate, false);
+      setLoading(btnJoin, false);
+    });
+  </script>
+</body>
+</html>

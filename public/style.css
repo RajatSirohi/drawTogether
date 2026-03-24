@@ -1,0 +1,425 @@
+/* ── Reset & base ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #0f0f13;
+  --toolbar-bg:   #16161f;
+  --toolbar-w:    64px;
+  --toolbar-h:    56px; /* mobile height */
+  --border:       #2a2a38;
+  --accent:       #6c63ff;
+  --accent-soft:  rgba(108,99,255,.15);
+  --text:         #e8e8f0;
+  --text-muted:   #7070a0;
+  --danger:       #ff4d6d;
+  --danger-soft:  rgba(255,77,109,.12);
+  --canvas-w:     794px;
+  --canvas-h:     1123px;
+  --shadow:       0 4px 24px rgba(0,0,0,.5);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+}
+
+/* ── Canvas page layout ───────────────────────────────────────────────────── */
+body.canvas-page {
+  display: flex;
+  flex-direction: row;
+  height: 100dvh;
+}
+
+/* ── Toolbar — desktop (left strip) ──────────────────────────────────────── */
+#toolbar {
+  width: var(--toolbar-w);
+  height: 100%;
+  flex-shrink: 0;
+  background: var(--toolbar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+  gap: 4px;
+  z-index: 100;
+  overflow: hidden;
+}
+
+/* ── Toolbar — mobile (bottom strip) ─────────────────────────────────────── */
+@media (max-width: 767px) {
+  body.canvas-page {
+    flex-direction: column-reverse;
+  }
+
+  #toolbar {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    padding: 6px 8px;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 2px;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  .toolbar-divider {
+    width: 1px !important;
+    height: 28px !important;
+    margin: 0 4px !important;
+  }
+
+  .toolbar-spacer { display: none !important; }
+
+  .size-group {
+    flex-direction: row !important;
+    gap: 3px !important;
+  }
+
+  .color-section {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .color-swatches {
+    display: grid !important;
+    grid-template-columns: repeat(6, 20px) !important;
+    grid-template-rows: repeat(3, 20px) !important;
+    gap: 3px !important;
+  }
+
+  .color-swatch { width: 20px !important; height: 20px !important; border-radius: 4px !important; }
+
+  .color-custom-row {
+    flex-direction: column !important;
+    gap: 3px !important;
+  }
+
+  #zoom-controls {
+    display: none !important;
+  }
+}
+
+/* ── Toolbar components ───────────────────────────────────────────────────── */
+.toolbar-divider {
+  width: 32px;
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+  flex-shrink: 0;
+}
+
+.toolbar-spacer { flex: 1; }
+
+.tool-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .12s, color .12s, transform .1s;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.tool-btn svg { width: 18px; height: 18px; }
+.tool-btn:hover { background: var(--accent-soft); color: var(--text); }
+.tool-btn.active { background: var(--accent-soft); color: var(--accent); }
+.tool-btn:active { transform: scale(.91); }
+.tool-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+.tool-btn.share-btn.copied { color: #4ade80; background: rgba(74,222,128,.12); }
+
+/* Size buttons */
+.size-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.size-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .12s, border-color .12s, transform .1s;
+  flex-shrink: 0;
+}
+.size-btn span {
+  background: var(--text-muted);
+  border-radius: 50%;
+  display: block;
+  flex-shrink: 0;
+  transition: background .12s;
+}
+.size-btn:hover { background: var(--accent-soft); }
+.size-btn:hover span { background: var(--accent); }
+.size-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+.size-btn.active span { background: var(--accent); }
+.size-btn:active { transform: scale(.9); }
+
+/* Color section */
+.color-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 6px;
+}
+
+.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  width: 100%;
+}
+
+.color-swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .1s, border-color .12s;
+  outline: none;
+}
+.color-swatch:hover { transform: scale(1.15); z-index: 1; position: relative; }
+.color-swatch.active { border-color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.3); }
+
+.color-custom-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.current-color {
+  flex: 1;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: #000;
+  transition: background .15s;
+}
+
+.custom-color-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--toolbar-bg);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: border-color .12s, color .12s;
+}
+.custom-color-btn:hover { border-color: var(--accent); color: var(--accent); }
+.custom-color-btn input[type="color"] {
+  opacity: 0;
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* User count */
+.user-count {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 4px;
+  flex-shrink: 0;
+}
+
+/* ── Canvas container ─────────────────────────────────────────────────────── */
+#canvas-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: crosshair;
+}
+
+#canvas-container.panning { cursor: grabbing; }
+#canvas-container.erasing { cursor: cell; }
+
+/* ── Canvas viewport (receives transform) ────────────────────────────────── */
+#canvas-viewport {
+  position: absolute;
+  top: 0; left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* ── Canvas elements ──────────────────────────────────────────────────────── */
+#canvas-committed,
+#canvas-active {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  border-radius: 2px;
+}
+
+#canvas-committed {
+  background: #ffffff;
+  box-shadow: 0 2px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.3);
+}
+
+#canvas-active {
+  pointer-events: none; /* events go to committed canvas layer's container */
+}
+
+/* ── Zoom controls ────────────────────────────────────────────────────────── */
+.zoom-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px 8px;
+  z-index: 50;
+  box-shadow: var(--shadow);
+}
+
+.zoom-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .12s, color .12s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.zoom-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+#zoom-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 38px;
+  text-align: center;
+}
+
+/* ── Room badge ───────────────────────────────────────────────────────────── */
+.room-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  z-index: 50;
+  cursor: default;
+}
+
+/* ── Toast ────────────────────────────────────────────────────────────────── */
+.toast {
+  position: absolute;
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  white-space: nowrap;
+  z-index: 200;
+  box-shadow: var(--shadow);
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Clear confirm overlay ────────────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  backdrop-filter: blur(4px);
+  animation: fadeIn .15s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.confirm-card {
+  background: #1a1a24;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 28px;
+  max-width: 320px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 32px 64px rgba(0,0,0,.6);
+  animation: slideUp .2s ease;
+}
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.confirm-card h3 { font-size: 18px; margin-bottom: 8px; }
+.confirm-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button {
+  flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .12s;
+}
+.confirm-btns button:hover { opacity: .85; }
+.confirm-cancel { background: var(--border); color: var(--text); }
+.confirm-ok { background: var(--danger); color: #fff; }
